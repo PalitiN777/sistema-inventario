@@ -1,0 +1,54 @@
+import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
+import './globals.css';
+import { ThemeProvider } from '@/components/theme-provider';
+import { AppShell } from '@/components/app-shell';
+import { prisma } from '@/lib/prisma';
+
+const inter = Inter({ subsets: ['latin'] });
+
+export const metadata: Metadata = {
+  title: 'EstoquePro — Gestão Inteligente de Inventário',
+  description: 'Sistema completo de controle de estoque multi-depósitos',
+};
+
+export default async function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const [products, warehouses, suppliers, categories, users] = await Promise.all([
+    prisma.product.findMany({
+      select: { id: true, sku: true, barcode: true, name: true },
+      orderBy: { name: 'asc' },
+    }).catch(() => []),
+    prisma.warehouse.findMany({
+      select: { id: true, name: true, location: true },
+      orderBy: { name: 'asc' },
+    }).catch(() => []),
+    prisma.supplier.findMany({
+      select: { id: true, name: true, contact: true },
+      orderBy: { name: 'asc' },
+    }).catch(() => []),
+    prisma.category.findMany({
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    }).catch(() => []),
+    prisma.user.findMany({
+      select: { id: true, name: true, email: true, role: true },
+      orderBy: { name: 'asc' },
+    }).catch(() => []),
+  ]);
+
+  return (
+    <html lang="pt-BR" suppressHydrationWarning>
+      <body className={inter.className}>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <AppShell searchData={{ products, warehouses, suppliers, categories, users }}>
+            {children}
+          </AppShell>
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}

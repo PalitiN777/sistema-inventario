@@ -1,0 +1,127 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  OPERATOR
+  VIEWER
+}
+
+enum MovementType {
+  ENTRADA
+  SAIDA
+  TRANSFERENCIA
+  AJUSTE
+}
+
+model User {
+  id        String          @id @default(uuid())
+  name      String
+  email     String          @unique
+  password  String
+  role      Role            @default(VIEWER)
+  movements StockMovement[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+}
+
+model Category {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Supplier {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  contact   String?
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Warehouse {
+  id            String          @id @default(uuid())
+  name          String          @unique
+  location      String?
+  stocks        ProductStock[]
+  movementsFrom StockMovement[] @relation("FromWarehouse")
+  movementsTo   StockMovement[] @relation("ToWarehouse")
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+model Product {
+  id          String          @id @default(uuid())
+  sku         String          @unique
+  barcode     String?         @unique
+  name        String
+  description String?
+  image       String?
+  unit        String
+  costPrice   Decimal
+  salePrice   Decimal
+  minStock    Float           @default(0)
+  categoryId  String
+  category    Category        @relation(fields: [categoryId], references: [id])
+  supplierId  String?
+  supplier    Supplier?       @relation(fields: [supplierId], references: [id])
+  stocks      ProductStock[]
+  batches     Batch[]
+  movements   StockMovement[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+model ProductStock {
+  id          String    @id @default(uuid())
+  productId   String
+  product     Product   @relation(fields: [productId], references: [id])
+  warehouseId String
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+  quantity    Float     @default(0)
+
+  @@unique([productId, warehouseId])
+}
+
+model Batch {
+  id         String    @id @default(uuid())
+  number     String
+  expiration DateTime?
+  quantity   Float
+  productId  String
+  product    Product   @relation(fields: [productId], references: [id])
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([productId, number])
+}
+
+model StockMovement {
+  id              String       @id @default(uuid())
+  type            MovementType
+  quantity        Float
+  unitCost        Decimal
+  reason          String?
+  date            DateTime     @default(now())
+
+  userId          String
+  user            User         @relation(fields: [userId], references: [id])
+
+  productId       String
+  product         Product      @relation(fields: [productId], references: [id])
+
+  fromWarehouseId String?
+  fromWarehouse   Warehouse?   @relation("FromWarehouse", fields: [fromWarehouseId], references: [id])
+
+  toWarehouseId   String?
+  toWarehouse     Warehouse?   @relation("ToWarehouse", fields: [toWarehouseId], references: [id])
+}
