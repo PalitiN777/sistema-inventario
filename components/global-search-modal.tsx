@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { QUICK_PAGES } from '@/lib/search-pages';
+import { fetchGlobalSearchData } from '@/actions/search';
 import { ArrowRight, Boxes, Search, UserCheck, X } from 'lucide-react';
 
 export interface GlobalSearchData {
@@ -20,17 +21,25 @@ function normalize(text: string) {
 export function GlobalSearchModal({
   open,
   onClose,
-  data,
 }: {
   open: boolean;
   onClose: () => void;
-  data: GlobalSearchData;
 }) {
   const router = useRouter();
   const [query, setQuery] = React.useState('');
+  const [data, setData] = React.useState<GlobalSearchData>({
+    products: [],
+    warehouses: [],
+    suppliers: [],
+    categories: [],
+    users: [],
+  });
 
   React.useEffect(() => {
-    if (open) setQuery('');
+    if (open) {
+      setQuery('');
+      fetchGlobalSearchData().then(setData).catch(() => {});
+    }
   }, [open]);
 
   if (!open) return null;

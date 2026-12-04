@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { logoutAction } from '@/actions/auth';
-import { GlobalSearchModal, GlobalSearchData } from '@/components/global-search-modal';
+import { GlobalSearchModal } from '@/components/global-search-modal';
 import {
   Barcode,
   Boxes,
@@ -41,10 +41,8 @@ const NAV_ITEMS = [
 
 export function AppShell({
   children,
-  searchData,
 }: {
   children: React.ReactNode;
-  searchData: GlobalSearchData;
 }) {
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
@@ -155,7 +153,7 @@ export function AppShell({
         <main className="flex-1 p-4 lg:p-8">{children}</main>
       </div>
 
-      <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} data={searchData} />
+      <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>
   );
 }
