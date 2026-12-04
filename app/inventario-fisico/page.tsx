@@ -1,8 +1,7 @@
 import { prisma } from '@/lib/prisma';
-import { PhysicalInventoryClient } from '@/components/physical-inventory-client';
+import { InventoryAuditClient } from '@/components/inventory-audit-client';
 
 export const dynamic = 'force-dynamic';
-
 export default async function InventarioFisicoPage() {
   const [warehouses, rawStocks, admin] = await Promise.all([
     prisma.warehouse.findMany({ orderBy: { name: 'asc' } }),
@@ -14,17 +13,16 @@ export default async function InventarioFisicoPage() {
   ]);
 
   const stocks = rawStocks.map((s) => ({
-    id: s.id,
-    warehouseId: s.warehouseId,
     productId: s.productId,
-    productSku: s.product.sku,
-    productName: s.product.name,
-    unit: s.product.unit,
+    sku: s.product.sku,
+    name: s.product.name,
+    costPrice: Number(s.product.costPrice),
+    warehouseId: s.warehouseId,
     systemQty: s.quantity,
   }));
 
   return (
-    <PhysicalInventoryClient
+    <InventoryAuditClient
       warehouses={warehouses}
       stocks={stocks}
       defaultUserId={admin?.id ?? ''}

@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { ReportsClient, AbcItem } from '@/components/reports-client';
 
+export const dynamic = 'force-dynamic';
 export default async function RelatoriosPage() {
   const products = await prisma.product.findMany({
     include: { stocks: true, category: true },
