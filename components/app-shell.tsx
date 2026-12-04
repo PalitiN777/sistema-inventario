@@ -79,7 +79,7 @@ export function AppShell({
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white">
               <Boxes className="h-5 w-5" />
             </div>
-            <span>EstoquePro</span>
+            <span>Organiza Aí</span>
           </Link>
           <button onClick={() => setMobileOpen(false)} className="lg:hidden">
             <X className="h-5 w-5" />

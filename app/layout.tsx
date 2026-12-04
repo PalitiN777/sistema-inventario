@@ -8,7 +8,7 @@ import { prisma } from '@/lib/prisma';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'EstoquePro — Gestão Inteligente de Inventário',
+  title: 'Organiza Aí — Sistema de Gerenciamento de Estoque',
   description: 'Sistema completo de controle de estoque multi-depósitos',
 };
 

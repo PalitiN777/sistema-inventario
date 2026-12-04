@@ -18,7 +18,7 @@ export default async function LoginPage({
           <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-600 text-white">
             <Boxes className="h-6 w-6" />
           </div>
-          <CardTitle className="text-xl">Entrar no EstoquePro</CardTitle>
+          <CardTitle className="text-xl">Entrar no Organiza Aí</CardTitle>
           <p className="text-xs text-zinc-500">
             Use <strong>admin@inventario.com</strong> ou <strong>operador@inventario.com</strong>
           </p>
